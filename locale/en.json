@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Mermaid diagrams",
+    "description": "Render Mermaid diagrams in DeepSeek Harness with an editor, zoom controls and SVG/PNG export. Supports English, Chinese and Russian."
+  }
+}

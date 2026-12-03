@@ -21,7 +21,8 @@ test('browser bundle registers dsh-mermaid and its real runtime respects the doc
   assert.ok(chunks.some((chunk) => chunk.includes(`"${katexVersion}"`)), 'the browser runtime must embed the pinned KaTeX');
   const runtimeRevision = createHash('sha256').update(runtime).digest('hex').slice(0, 12);
   const bundleBytes = Buffer.byteLength(bundle);
-  assert.ok(bundleBytes < 50_000, `client bootstrap unexpectedly grew to ${bundleBytes} bytes`);
+  // Русский словарь увеличивает bootstrap; тяжёлый движок по-прежнему вынесен отдельно.
+  assert.ok(bundleBytes < 60_000, `client bootstrap unexpectedly grew to ${bundleBytes} bytes`);
   assert.ok(runtime.length < 100_000 && chunks.some((chunk) => chunk.length > 100_000), 'the browser entry and heavy diagram modules must be split');
   assert.match(bundle, /\/dsh-mermaid\/runtime/);
   assert.ok(bundle.includes(runtimeRevision), 'client bootstrap has a stale runtime revision');
@@ -32,7 +33,8 @@ test('browser bundle registers dsh-mermaid and its real runtime respects the doc
   const settingsRevision = createHash('sha256').update(settings).digest('hex').slice(0, 12);
   assert.ok(bundle.includes(settingsRevision), 'native settings asset must be content-versioned independently');
   assert.ok(settings.includes(runtimeRevision), 'the settings preview must use the packaged runtime revision');
-  assert.ok(settings.length < 40_000, 'native editor must use host React/controls instead of bundling them');
+  // Дополнительный русский словарь настроек; React остаётся внешним.
+  assert.ok(settings.length < 50_000, 'native editor must use host React/controls instead of bundling them');
   const hostBundle = await readFile('lib/index.js', 'utf8');
   assert.doesNotMatch(hostBundle, /from ['"]\.\.?\//);
   assert.ok(hostBundle.length < 100_000, 'host must contain only configuration schema and routes, not the Mermaid browser runtime');

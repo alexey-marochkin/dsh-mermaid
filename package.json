@@ -1,17 +1,17 @@
 {
   "name": "dsh-mermaid",
-  "version": "0.5.3",
-  "description": "Render and edit Mermaid code blocks in DeepSeek Harness with diagram, code, and inline editor views.",
+  "version": "0.5.3-ru.1",
+  "description": "Схемы Mermaid в DeepSeek Harness: русский интерфейс, редактор, масштабирование и экспорт SVG/PNG.",
   "author": {
     "name": "Mrmo072",
     "url": "https://github.com/MrmoLabs"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/MrmoLabs/dsh-mermaid.git"
+    "url": "git+https://github.com/alexey-marochkin/dsh-mermaid.git"
   },
-  "homepage": "https://github.com/MrmoLabs/dsh-mermaid#readme",
-  "bugs": "https://github.com/MrmoLabs/dsh-mermaid/issues",
+  "homepage": "https://github.com/alexey-marochkin/dsh-mermaid#readme",
+  "bugs": "https://github.com/alexey-marochkin/dsh-mermaid/issues",
   "publishConfig": {
     "access": "public"
   },
@@ -23,7 +23,8 @@
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
   },
   "files": [
     "bin",
@@ -32,6 +33,8 @@
     "CHANGELOG.md",
     "README.md",
     "README.zh-CN.md",
+    "README.en.md",
+    "locale",
     "docs/images",
     "docs/examples",
     "LICENSE"

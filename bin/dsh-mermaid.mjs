@@ -6,7 +6,7 @@ import { delimiter, isAbsolute, join, resolve } from 'node:path';
 import { resolveLocale, translate } from './locale.mjs';
 
 const PACKAGE_NAME = 'dsh-mermaid';
-const DEFAULT_SOURCE = 'github:MrmoLabs/dsh-mermaid';
+const DEFAULT_SOURCE = 'github:alexey-marochkin/dsh-mermaid';
 const locale = resolveLocale();
 const t = (key, parameters) => translate(locale, key, parameters);
 

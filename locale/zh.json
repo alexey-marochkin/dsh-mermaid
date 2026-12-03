@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Mermaid 图表",
+    "description": "在 DeepSeek Harness 中渲染 Mermaid 图表，支持源码编辑、缩放及 SVG/PNG 导出。支持英语、中文和俄语。"
+  }
+}

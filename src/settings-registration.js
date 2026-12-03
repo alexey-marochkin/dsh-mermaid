@@ -33,6 +33,10 @@ function registerNativeSettings(ctx, hostRequire) {
         }, []);
         if (page) return React.createElement(page);
         const chinese = /^zh\b/i.test(child.locale.getSnapshot().active);
+        const russian = /^ru(?:-|_|$)/i.test(child.locale.getSnapshot().active);
+        if (russian) return React.createElement('p', { role: 'status' }, failed
+          ? 'Не удалось загрузить настройки. Откройте страницу заново или отредактируйте конфигурацию профиля.'
+          : 'Загрузка настроек Mermaid…');
         return React.createElement('p', { role: 'status' }, failed
           ? (chinese ? '设置页面加载失败，请重新打开此页；仍可编辑 profile 配置。' : 'Settings could not be loaded. Reopen this page or edit the profile configuration.')
           : (chinese ? '正在加载 Mermaid 设置…' : 'Loading Mermaid settings…'));

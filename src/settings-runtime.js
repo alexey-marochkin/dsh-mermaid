@@ -3,6 +3,33 @@ import { MERMAID_SETTINGS_SAVED } from './settings-event.js';
 import { PREVIEW_CSS, createSettingsPreview } from './settings-preview.js';
 
 const COPY = {
+  ru: {
+    title: 'Оформление диаграмм', theme: 'Цветовая тема', look: 'Стиль рисования',
+    auto: 'Как в DSH', default: 'По умолчанию', dark: 'Тёмная', neutral: 'Нейтральная', forest: 'Лесная', base: 'Своя', classic: 'Обычный', handDrawn: 'От руки',
+    lookHint: 'Для некоторых типов диаграмм отличие стиля «От руки» может быть небольшим.',
+    previewTitle: 'Предпросмотр оформления', previewMode: 'Яркость предпросмотра', previewDiagram: 'Пример согласования',
+    previewSource: 'flowchart LR\n  A([Запрос]) --> B{Проверка}\n  B -->|Да| C[Одобрить]\n  B -.->|Правки| D[Доработать]',
+    previewLoading: 'Построение предпросмотра…', previewInvalid: 'Исправьте ошибки настроек, чтобы обновить предпросмотр.',
+    previewFailed: 'Не удалось построить предпросмотр.', previewRetry: 'Повторить',
+    custom: 'Свои цвета и шрифт', common: 'Общие', light: 'Светлая', advanced: 'Дополнительные переменные (JSON)',
+    primaryColor: 'Базовый цвет', mainBkg: 'Заливка узлов', primaryTextColor: 'Текст узлов', primaryBorderColor: 'Границы узлов', lineColor: 'Линии', fontFamily: 'Шрифт', fontSize: 'Размер шрифта',
+    inherited: 'По умолчанию Mermaid', example: 'Загрузить пример Indigo / Slate', defaults: 'Восстановить настройки', discard: 'Отменить изменения',
+    stagedHint: 'Пример и настройки по умолчанию заменяют только черновик. Сохраните изменения для применения к профилю.',
+    inactive: 'Свои переменные сохранены. Выберите тему «Своя» для их редактирования и применения.',
+    jsonHint: 'Вставьте обычный объект JSON. Поддерживаются переменные Mermaid, вложенные группы и массивы; неизвестные переменные могут игнорироваться.',
+    invalidJson: 'Некорректный JSON. Проверьте двойные кавычки, запятые и закрывающие скобки.', invalid: 'Некорректные настройки',
+    unavailable: 'Настройки недоступны на этом сервере. Можно отредактировать файл конфигурации профиля.', readOnly: 'Это подключение не позволяет сохранять настройки профиля.',
+    save: 'Сохранить', saving: 'Сохранение…', saveFailed: 'Не удалось сохранить. Черновик сохранён; проверьте права и конфликты настроек.',
+    clean: 'Сохранённые настройки', dirty: 'Есть несохранённые изменения', saved: 'Сохранено. Открытые диаграммы обновятся автоматически.', failed: 'Сохранение не удалось; черновик сохранён.',
+    applyHint: 'Настройки относятся к текущему профилю DSH. Заголовок frontmatter отдельной диаграммы может их переопределять. ZenUML следует яркости палитры и использует свои цвета.',
+    conflict: 'Во время редактирования настройки сервера изменились. Черновик сохранён. Отмените изменения, чтобы загрузить актуальные значения.',
+    storedInvalid: 'Сохранённые настройки некорректны. Поля и переменные оставлены; исправьте ошибки и сохраните либо восстановите настройки по умолчанию.',
+    original: 'Исходные сохранённые настройки (только чтение)', invalidSaved: 'Некорректное сохранённое значение — выберите замену', profileRepair: 'Эту структуру нельзя исправить обычными полями. Сохраните копию исходного JSON и исправьте файл профиля либо восстановите настройки по умолчанию.',
+    fillOverride: 'Заливка узлов задаётся отдельно параметром mainBkg. Для блок-схем меняйте заливку узлов: базовый цвет её не переопределяет. Другие типы диаграмм могут использовать свои переменные.',
+    inheritedCommon: 'Унаследованное общее значение: ', advancedInvalid: 'Исправьте JSON этой группы перед использованием полей цвета и шрифта.',
+    pick: 'Выбрать', fieldHint: 'Пустое поле наследует общие переменные или значения Mermaid. Выбор цвета переопределяет его для этой группы.',
+    INVALID_VARIABLES: 'Используйте обычный объект JSON для этой группы.', INVALID_VALUE: 'Допустимы строки, логические значения, конечные числа, массивы и обычные объекты; null запрещён.', UNSAFE_KEY: 'Ключи, связанные с прототипами, запрещены.', MAX_DEPTH: 'Глубина вложенности — не более 8 уровней.', MAX_ITEMS: 'Три группы могут содержать не более 2048 свойств или элементов.', MAX_STRING: 'Строка не может превышать 8192 символа.', MAX_BYTES: 'Объём настроек в JSON UTF-8 не должен превышать 64 КиБ.',
+  },
   en: {
     title: 'Rendering style', theme: 'Color theme', look: 'Drawing style',
     auto: 'Follow DSH', default: 'Default', dark: 'Dark', neutral: 'Neutral', forest: 'Forest', base: 'Custom', classic: 'Standard', handDrawn: 'Hand-drawn',
@@ -71,7 +98,7 @@ function createSettingsPage({ React, primitives, model, locale }) {
   return function SettingsPage() {
     const state = React.useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
     const language = React.useSyncExternalStore((listener) => locale.subscribe(listener), () => locale.getSnapshot().active);
-    const t = (key) => (COPY[/^zh\b/i.test(language) ? 'zh-CN' : 'en'][key] || key);
+    const t = (key) => (COPY[/^ru(?:-|_|$)/i.test(language) ? 'ru' : /^zh\b/i.test(language) ? 'zh-CN' : 'en'][key] || key);
     const [group, setGroup] = React.useState('common');
     const [previewMode, setPreviewMode] = React.useState(null);
     const [advancedOpen, setAdvancedOpen] = React.useState(false);

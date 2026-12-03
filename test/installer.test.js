@@ -72,7 +72,7 @@ test('GitHub installer forwards a safe exact add command to DSH', async () => {
     assert.equal(result.status, 0, result.stderr);
     assert.equal(
       (await readFile(output, 'utf8')).trim(),
-      'plugin --profile web add -w --save-exact github:MrmoLabs/dsh-mermaid',
+      'plugin --profile web add -w --save-exact github:alexey-marochkin/dsh-mermaid',
     );
   } finally {
     await rm(directory, { recursive: true, force: true });

@@ -1,118 +1,134 @@
-# dsh-mermaid
+# dsh-mermaid — русская версия
 
-[简体中文](README.zh-CN.md) | English
+Русский | [English — исходный README](README.en.md) | [简体中文](README.zh-CN.md)
 
-Render Mermaid code blocks as interactive SVG diagrams in **DeepSeek Harness Web and Desktop**. Switch between source, diagram, and an inline editor, explore large diagrams in fullscreen, and export SVG, PNG, or Mermaid source from the conversation.
+Русифицированный [форк alexey-marochkin/dsh-mermaid](https://github.com/alexey-marochkin/dsh-mermaid) исходного проекта [MrmoLabs/dsh-mermaid](https://github.com/MrmoLabs/dsh-mermaid). Автор исходного проекта — **Mrmo072**; лицензия **MIT** и исходное уведомление об авторских правах сохраняются.
 
-[![npm version](https://img.shields.io/npm/v/dsh-mermaid.svg)](https://www.npmjs.com/package/dsh-mermaid)
+Плагин преобразует блоки кода Mermaid в интерактивные SVG-диаграммы в **DeepSeek Harness Web и Desktop**. Переключайтесь между исходным кодом, диаграммой и встроенным редактором, изучайте большие диаграммы в полноэкранном режиме и экспортируйте SVG, PNG или исходный код Mermaid прямо из беседы.
 
-![A Mermaid card with Diagram, Code and Edit tabs, canvas zoom, Fullscreen and an Export menu](docs/images/conversation-en.jpg)
+> Пакет **`dsh-mermaid` в npm — оригинальный проект**, а не эта русская версия. Для русской версии используйте установку из указанного выше форка или локальную сборку. Описание возможностей ниже переведено из исходного README; результаты проверок оригинала не подтверждают совместимость русифицированного форка с вашей версией DSH.
 
-An English pull request workflow rendered in a DSH conversation. [View the Mermaid source](docs/examples/pull-request-workflow.mmd).
+[![Версия оригинального пакета в npm](https://img.shields.io/npm/v/dsh-mermaid.svg)](https://www.npmjs.com/package/dsh-mermaid)
 
-## Quick start
+![Карточка Mermaid с вкладками диаграммы, кода и редактора, масштабированием, полноэкранным режимом и меню экспорта](docs/images/conversation-en.jpg)
 
-Requires DeepSeek Harness (DSH) and **Node.js 22.19 or later**. Commands below use Windows PowerShell; on macOS or Linux, use `npx` and `npm` in place of `npx.cmd` and `npm.cmd`.
+Англоязычная схема работы с pull request в беседе DSH. [Посмотреть исходный код Mermaid](docs/examples/pull-request-workflow.mmd). Скриншоты в этом документе взяты из оригинального проекта и показывают английский интерфейс.
 
-### 1. Install
+## Быстрый старт
 
-The walkthrough covers `0.5.0`, which adds inline editing, rendering-style settings, streaming previews, and PNG downloads. If you use an earlier version, see the [update instructions](#update-and-uninstall) and the [changelog](CHANGELOG.md).
+Требуются DeepSeek Harness (DSH) и **Node.js 22.19 или новее**. Команды ниже предназначены для Windows PowerShell; в macOS и Linux замените `npx.cmd` и `npm.cmd` на `npx` и `npm`.
 
-With a global `dsh` command, install the npm release into your Web profile:
+### 1. Установка
+
+Руководство исходного проекта описывает версию `0.5.0`, в которой появились встроенное редактирование, настройки оформления, предпросмотр во время генерации и скачивание PNG. Если у вас более ранняя версия, см. [обновление и удаление](#обновление-и-удаление) и [историю изменений](CHANGELOG.md).
+
+**Русская версия из форка.** При наличии глобальной команды `dsh` установите исходники форка в профиль Web:
+
+```powershell
+dsh plugin --profile web add -w --save-exact github:alexey-marochkin/dsh-mermaid
+```
+
+Если `dsh` отсутствует в PATH, вызовите CLI через npx:
+
+```powershell
+npx.cmd --yes @deepseek-ai/dsh plugin --profile web add -w --save-exact github:alexey-marochkin/dsh-mermaid
+```
+
+Для **DSH Desktop** в Windows используйте CLI из комплекта приложения, чтобы управлять профилем `desktop`. Замените `<каталог установки DSH Desktop>` своим каталогом установки.
+
+```powershell
+& '<каталог установки DSH Desktop>\resources\runtime\cli\bin\dsh.cmd' plugin --profile desktop add -w --save-exact github:alexey-marochkin/dsh-mermaid
+```
+
+Сборка при установке из GitHub может потребовать разрешения сценария сборки; подробности приведены в разделе [расширенного использования](#расширенное-использование). Другой вариант — [локальная сборка](#разработка).
+
+**Оригинал из npm, без русификации этого форка:**
 
 ```powershell
 dsh plugin --profile web add -w dsh-mermaid
-```
-
-If `dsh` is not on your PATH, invoke it through npx:
-
-```powershell
+# Если dsh отсутствует в PATH:
 npx.cmd --yes @deepseek-ai/dsh plugin --profile web add -w dsh-mermaid
+# Оригинал для Desktop:
+& '<каталог установки DSH Desktop>\resources\runtime\cli\bin\dsh.cmd' plugin --profile desktop add -w dsh-mermaid
 ```
 
-For **DSH Desktop** on Windows, use the CLI bundled with the app to manage its `desktop` profile. Replace `<DSH Desktop installation>` with your installation directory.
+DSH устанавливает пакет через pnpm и автоматически регистрирует его декларацию `dsh.bundle` в выбранном профиле. После установки перезапустите DSH Web или DSH Desktop; если сеанс Web уже открыт, также обновите страницу браузера.
 
-```powershell
-& '<DSH Desktop installation>\resources\runtime\cli\bin\dsh.cmd' plugin --profile desktop add -w dsh-mermaid
-```
+### 2. Построение диаграммы
 
-DSH installs the package through pnpm and automatically registers its `dsh.bundle` declaration in the selected profile. Restart DSH Web or DSH Desktop after installation; for an already running Web session, refresh the browser page as well.
-
-### 2. Render a diagram
-
-Ask a model to output a Mermaid fenced code block, for example:
+Попросите модель вывести блок кода с меткой Mermaid, например:
 
 ````markdown
 ```mermaid
 flowchart LR
-  A[Idea] --> B[Mermaid code]
-  B --> C[Diagram]
-  C --> D[SVG export]
+  A[Идея] --> B[Код Mermaid]
+  B --> C[Диаграмма]
+  C --> D[Экспорт SVG]
 ```
 ````
 
-The block opens in **Diagram** view by default. Use **Diagram / Code / Edit** at the left of the card header to switch views. The plugin also recognizes `mermaidjs` and `mmd` fences; inline code is left unchanged.
+По умолчанию блок открывается в режиме **Диаграмма**. Переключайте режимы кнопками **Диаграмма / Код / Редактор** слева в заголовке карточки. Плагин также распознаёт метки `mermaidjs` и `mmd`; строчный код остаётся неизменным.
 
-On hosts with the Markdown fence slot, a valid diagram can appear while the reply streams. The host's source remains visible until the first preview. Subsequent incomplete updates keep the last valid preview in place. Unlabelled fences can still be recognized from their Mermaid source. In **Code** view, source updates are shown immediately and the preview updates when you open **Diagram** or **Edit**.
+В версиях хоста со слотом для блоков Markdown корректная диаграмма может появляться ещё во время потоковой генерации ответа. До первого предпросмотра остаётся виден исходный код, отображаемый хостом. При последующих незавершённых обновлениях сохраняется последний корректный предпросмотр. Блоки без метки языка также могут распознаваться по исходному коду Mermaid. В режиме **Код** изменения исходника отображаются сразу, а предпросмотр обновляется при открытии **Диаграммы** или **Редактора**.
 
-On older hosts, an incomplete code block can stay in **Diagram** while more source arrives. Open **Edit** to check its syntax immediately. Diagram previews are queued when their cards approach the viewport.
+На старых хостах незавершённый блок кода может оставаться в режиме **Диаграмма**, пока поступает исходный код. Чтобы сразу проверить синтаксис, откройте **Редактор**. Предпросмотры добавляются в очередь отрисовки, когда карточки приближаются к видимой области страницы.
 
-### 3. Edit the source
+### 3. Редактирование исходного кода
 
-- **Edit** opens a source panel alongside the diagram preview. On narrow cards the preview moves below the source. Changes re-render after a short debounce, and rendering messages appear in the preview panel.
-- Drafts are local to the page. On DSH hosts with conversation and message identifiers, matching drafts survive card rebuilding and conversation navigation. Copy or download a draft before refreshing.
-- While a new source is rendering, or when it has a syntax error, the last successful diagram stays visible with a notice. **Copy source** and **.mmd** always use the raw draft, including comments and whitespace. **Restore original** in the source panel restores the message source.
-- **Edit** remains available on errors. With a host-confirmed final code block, an initial syntax error opens **Edit** automatically.
-- Syntax errors show a line number when Mermaid reports one. Expand **Error details** for the full parser message.
+- **Редактор** открывает панель исходного кода рядом с предпросмотром диаграммы. В узких карточках предпросмотр располагается под исходником. Изменения запускают повторную отрисовку после небольшой задержки; сообщения об отрисовке появляются на панели предпросмотра.
+- Черновики хранятся локально на странице. На хостах DSH с идентификаторами бесед и сообщений соответствующие черновики сохраняются при пересоздании карточек и переходах между беседами. Перед обновлением страницы скопируйте или скачайте черновик.
+- Во время отрисовки нового исходника или при синтаксической ошибке последняя успешно построенная диаграмма остаётся видимой с уведомлением. **Копировать код** и **.mmd** всегда используют необработанный черновик, включая комментарии и пробельные символы. **Восстановить оригинал** на панели исходника возвращает код из сообщения.
+- **Редактор** доступен и при ошибках. Если хост подтвердил завершение блока кода, начальная синтаксическая ошибка автоматически открывает **Редактор**.
+- Для синтаксических ошибок показывается номер строки, если Mermaid его сообщает. Разверните **Подробности ошибки**, чтобы увидеть полное сообщение парсера.
 
-![The inline editor with Mermaid source on the left and a live top-down diagram preview on the right](docs/images/editor-en.jpg)
+![Встроенный редактор: исходный код Mermaid слева и обновляемый предпросмотр вертикальной диаграммы справа](docs/images/editor-en.jpg)
 
-### 4. Explore and export
+### 4. Просмотр и экспорт
 
-- Wide diagrams open at a readable scale and can overflow the canvas. Use **− / Fit card / +** above the preview in **Diagram** and **Edit**. Double-click the canvas to zoom in or reset to fit. Zooming keeps the card height steady. Drag an overflowing diagram to pan horizontally or vertically.
-- **Fullscreen**, above the preview in **Diagram** and **Edit**, opens a viewer with mouse-wheel zoom, dragging, 100% reset, and fit-to-window controls. Press `Esc` to close it.
-- Pinch to zoom and double-tap to toggle zoom on touchscreens, in the card and fullscreen.
-- Open **Export** in the card header to download the entire diagram as SVG or PNG, or the current source as `.mmd`. The preview, fullscreen view, SVG and background PNG use the diagram palette's white or black background. Transparent PNG is also available. PNG uses up to 3× the SVG dimensions, subject to an 8,192-pixel edge and 16-megapixel area limit. File names include a short suffix derived from the source.
-- Fullscreen can show the last successful preview during generation. SVG and PNG require an up-to-date preview after the response finishes. The `.mmd` download remains available on rendering and source errors.
-- For offline images, use resources Mermaid can embed. SVG external references still depend on their original locations. PNG encoding supports self-contained resources and retries a large canvas once at reduced resolution if the browser rejects its capacity.
-- **Retry rendering** reruns the operation on the current source and uses a fresh module URL after a loading failure. Removing a stalled card or reaching the asynchronous render deadline releases the queue to a fresh renderer. **Copy diagnostics** includes diagram type, Mermaid version, failure stage, available line number, and retry count. Select **Include source** to attach the current source to that copy.
+- Широкие диаграммы открываются в читаемом масштабе и могут выходить за пределы холста. Используйте **− / Вписать в карточку / +** над предпросмотром в режимах **Диаграмма** и **Редактор**. Двойной щелчок по холсту увеличивает диаграмму или возвращает масштаб вписывания. Масштабирование не меняет высоту карточки. Перетаскивайте выходящую за её пределы диаграмму по горизонтали или вертикали.
+- Кнопка **На весь экран** над предпросмотром в режимах **Диаграмма** и **Редактор** открывает окно просмотра с масштабированием колесом мыши, перетаскиванием, возвратом к 100% и вписыванием в окно. Для закрытия нажмите `Esc`.
+- На сенсорных экранах масштабируйте жестом сведения/разведения пальцев и переключайте масштаб двойным касанием — как в карточке, так и в полноэкранном режиме.
+- Откройте **Экспорт** в заголовке карточки, чтобы скачать всю диаграмму в SVG или PNG либо текущий исходник в `.mmd`. Предпросмотр, полноэкранный режим, SVG и PNG с фоном используют белый или чёрный фон палитры диаграммы. Также доступен прозрачный PNG. Размер PNG может достигать тройного размера SVG, но ограничен 8192 пикселями по стороне и площадью 16 мегапикселей. Имена файлов включают короткий суффикс, вычисленный по исходному коду.
+- Во время генерации полноэкранный режим может показывать последний успешный предпросмотр. Для SVG и PNG нужен актуальный предпросмотр после завершения ответа. Скачивание `.mmd` остаётся доступным при ошибках исходного кода и отрисовки.
+- Для автономных изображений используйте ресурсы, которые Mermaid способен встроить. Внешние ссылки в SVG по-прежнему зависят от исходных адресов ресурсов. Кодирование PNG поддерживает автономные ресурсы; если браузер отклоняет слишком большой холст, выполняется одна повторная попытка с пониженным разрешением.
+- **Повторить отрисовку** заново обрабатывает текущий исходник, а после ошибки загрузки использует новый URL модуля. Удаление зависшей карточки или истечение предельного времени асинхронной отрисовки освобождает очередь для нового экземпляра средства отрисовки. **Копировать диагностику** включает тип диаграммы, версию Mermaid, этап сбоя, номер строки при наличии и число повторных попыток. Выберите **Включить исходный код**, чтобы добавить текущий код в копируемую диагностику.
 
-![The Export menu with SVG, transparent PNG, PNG with the theme background, and Mermaid source downloads](docs/images/export-en.jpg)
+![Меню экспорта: SVG, прозрачный PNG, PNG с фоном темы и исходный код Mermaid](docs/images/export-en.jpg)
 
 <details>
-<summary>Fullscreen viewer screenshot</summary>
+<summary>Скриншот полноэкранного просмотра</summary>
 
-![Fullscreen English Mermaid diagram with zoom, reset, fit-to-window, and close controls](docs/images/fullscreen-en.jpg)
+![Англоязычная диаграмма Mermaid в полноэкранном режиме с масштабированием, сбросом масштаба, вписыванием в окно и закрытием](docs/images/fullscreen-en.jpg)
 
 </details>
 
-## Global rendering styles
+## Общие настройки оформления
 
-The defaults remain `auto` color and `classic` look. Colors support `auto` (follow DSH), `default`, `dark`, `neutral`, `forest`, and `base` (custom). Choose `classic` or `handDrawn` independently. Hand-drawn strokes were confirmed for flowcharts and state diagrams; other types may have little visible difference.
+По умолчанию используются цветовая тема `auto` и стиль `classic`. Доступны темы `auto` (следовать DSH), `default`, `dark`, `neutral`, `forest` и `base` (собственная). Независимо от темы можно выбрать `classic` или `handDrawn`. В оригинальном проекте рукописные линии подтверждены для блок-схем и диаграмм состояний; у других типов визуальное отличие может быть незначительным.
 
-### Native settings form
+### Встроенная форма настроек
 
-Open **Plugins → Installed plugins → dsh-mermaid** in the sidebar. The **Rendering style** form offers color and drawing-style selections without locating a file or writing YAML.
+Откройте **Плагины → Установленные плагины → dsh-mermaid** на боковой панели. Форма **Стиль отрисовки** позволяет выбрать цвета и стиль рисования без поиска файла или написания YAML.
 
-![The Rendering style form with a live Mermaid preview and the Indigo / Slate example](docs/images/render-settings-en.png)
+![Форма настройки оформления с живым предпросмотром Mermaid и примером Indigo / Slate](docs/images/render-settings-en.png)
 
-- **Style preview** renders a sample flowchart with the current draft. With **Follow DSH** or **Custom**, switch between **Light** and **Dark** to compare variants before saving. If the draft is invalid, the last rendered preview stays visible.
-- Select **Custom** to edit fonts, font size, base color, node fill/text/border and line colors under Common / Light / Dark. Empty fields inherit common variables or Mermaid defaults.
-- **Base color** edits `primaryColor`; **Node fill** edits `mainBkg`, used by flowcharts and other types. They are saved independently without overwriting advanced settings, with a hint when a separate fill exists. Other diagram types may use dedicated variables.
-- Leaving node text unset lets the plugin choose a readable default for an opaque hex fill. An explicit node text color takes precedence.
-- Expand **Advanced variables (JSON)** to paste additional variables, including diagram-specific nested objects and arrays. Basic fields preserve unrelated advanced variables, and switching tabs retains each group's input.
-- **Load Indigo / Slate example** provides an editable starting point. **Restore defaults** also changes only the draft until saved.
-- **Save** validates all groups, submits one revisioned mutation through the host settings service, and confirms accepted readback. Failed or conflicting writes retain the draft; **Discard changes** loads current host values.
-- Invalid saved settings retain their original fields and variable trees, with a read-only copy of the original JSON. Repairing one field does not erase the remaining palette. Unsupported structures block Save until repaired in the profile or explicitly replaced with defaults.
-- Returning to saved values or changing only JSON formatting does not report unsaved changes. Invalid JSON drafts remain protected on refresh/close.
-- Settings drafts survive navigation between the plugin page and conversations. Unsaved settings trigger a browser prompt before refresh or close. Confirmed saves update diagrams in the current page while keeping their drafts and views. ZenUML follows the palette brightness and uses its own diagram colors.
+- **Предпросмотр стиля** строит пример блок-схемы с текущими несохранёнными настройками. При выборе **Следовать DSH** или **Собственная** переключайтесь между **Светлой** и **Тёмной** темами, чтобы сравнить варианты до сохранения. Если настройки некорректны, остаётся последний отрисованный предпросмотр.
+- Выберите **Собственная**, чтобы изменить шрифты, размер шрифта, базовый цвет, заливку, текст и границы узлов, а также цвет линий в группах **Общие / Светлая / Тёмная**. Пустые поля наследуют общие переменные или значения Mermaid по умолчанию.
+- **Базовый цвет** задаёт `primaryColor`; **Заливка узлов** задаёт `mainBkg`, используемый блок-схемами и другими типами диаграмм. Они сохраняются независимо, не перезаписывая расширенные настройки; при наличии отдельной заливки появляется подсказка. Другие типы диаграмм могут использовать специальные переменные.
+- Если цвет текста узлов не задан, плагин выбирает читаемое значение по умолчанию для непрозрачной заливки в шестнадцатеричном формате. Явно заданный цвет текста имеет приоритет.
+- Разверните **Расширенные переменные (JSON)**, чтобы вставить дополнительные переменные, включая вложенные объекты и массивы для отдельных типов диаграмм. Базовые поля сохраняют не относящиеся к ним расширенные переменные; переключение вкладок сохраняет ввод каждой группы.
+- **Загрузить пример Indigo / Slate** предлагает редактируемую отправную точку. **Восстановить значения по умолчанию** также меняет только черновик до сохранения.
+- **Сохранить** проверяет все группы, отправляет одну операцию изменения с контролем ревизии через службу настроек хоста и проверяет принятые значения повторным чтением. При ошибках записи или конфликтах черновик сохраняется; **Отменить изменения** загружает текущие значения хоста.
+- Некорректные сохранённые настройки сохраняют исходные поля и деревья переменных; исходный JSON доступен в режиме только для чтения. Исправление одного поля не удаляет остальную палитру. Неподдерживаемые структуры блокируют сохранение до исправления в профиле или явной замены значениями по умолчанию.
+- Возврат к сохранённым значениям или изменение только форматирования JSON не считается несохранённым изменением. Некорректные черновики JSON остаются защищёнными предупреждением при обновлении или закрытии страницы.
+- Черновики настроек сохраняются при переходах между страницей плагина и беседами. При несохранённых настройках браузер запрашивает подтверждение перед обновлением или закрытием страницы. Подтверждённое сохранение обновляет диаграммы на текущей странице, сохраняя их черновики и режимы просмотра. ZenUML следует яркости палитры и использует собственные цвета диаграмм.
 
-The editor loads on demand and uses host form controls, buttons and typography. It adds no private write endpoint or second storage layer. Hosts without the native form services can still use the profile-file workflow below.
+Редактор загружается по запросу и использует элементы форм, кнопки и типографику хоста. Он не добавляет отдельную конечную точку записи или второй слой хранения. На хостах без встроенных служб форм можно использовать описанное ниже редактирование файла профиля.
 
-### Advanced: edit the profile file
+### Расширенная настройка: файл профиля
 
-1. Open the current profile's user layer: `%USERPROFILE%\.dsh\profiles\web\cordis.patch.yml`. If `DSH_HOME` is set, use that root instead. Other systems use `~/.dsh/profiles/web/cordis.patch.yml`. For Desktop, replace `web` with `desktop`.
-2. Edit `config` on the existing `id: ui-mermaid` override. If the user layer has no such row, add the following **id-targeted override** for the already-installed plugin. Preserve other rows. Do not insert a second plugin or edit files under `node_modules`.
+1. Откройте пользовательский слой текущего профиля: `%USERPROFILE%\.dsh\profiles\web\cordis.patch.yml`. Если задана переменная `DSH_HOME`, используйте её значение как корневой каталог. На других системах путь — `~/.dsh/profiles/web/cordis.patch.yml`. Для Desktop замените `web` на `desktop`.
+2. Измените `config` в существующем переопределении `id: ui-mermaid`. Если в пользовательском слое нет такой записи, добавьте следующее **переопределение по id** для уже установленного плагина. Сохраните остальные записи. Не добавляйте второй экземпляр плагина и не редактируйте файлы внутри `node_modules`.
 
 ```yaml
 - id: ui-mermaid
@@ -121,145 +137,155 @@ The editor loads on demand and uses host form controls, buttons and typography. 
     look: classic
 ```
 
-3. Save as **UTF-8 without BOM**. The tested host watches and reloads the profile patch; restart DSH on other versions. Open pages retain their configuration snapshot, with no automatic refresh or cross-window synchronization.
-4. **Copy or download any card drafts first**, then refresh the page. Refreshing loses drafts. The user layer survives host restarts and bundle replacement; home-level `cordis.patch.yml` and command-line `--patch` overlays take precedence.
+3. Сохраните файл в **UTF-8 без BOM**. Хост, проверенный авторами оригинала, отслеживает и перезагружает патч профиля; в других версиях перезапустите DSH. Открытые страницы сохраняют свой снимок конфигурации без автоматического обновления и синхронизации между окнами.
+4. **Сначала скопируйте или скачайте черновики карточек**, затем обновите страницу. При обновлении черновики теряются. Пользовательский слой сохраняется при перезапуске хоста и замене пакета; файл `cordis.patch.yml` на уровне домашнего каталога DSH и наложения командной строки `--patch` имеют более высокий приоритет.
 
-Custom variables apply to `theme: base`, grouped under `themeVariables.common / light / dark`. Use the [complete Indigo / Slate example](docs/examples/render-style-indigo.patch.yml) as a starting point. The active branch overrides common values recursively, and arrays replace inherited arrays. With a custom node fill or base color, Base infers `darkMode` from DSH. Typography-only changes keep the stock light node palette. An explicit `darkMode` takes precedence. Card and fullscreen backgrounds follow the diagram's effective palette.
+Собственные переменные применяются к `theme: base` и группируются в `themeVariables.common / light / dark`. В качестве основы используйте [полный пример Indigo / Slate](docs/examples/render-style-indigo.patch.yml). Активная ветвь рекурсивно переопределяет общие значения, а массивы заменяют унаследованные массивы. При собственной заливке узлов или базовом цвете тема Base определяет `darkMode` по DSH. Изменения только типографики сохраняют стандартную светлую палитру узлов. Явно заданный `darkMode` имеет приоритет. Фон карточки и полноэкранного просмотра соответствует действующей палитре диаграммы.
 
-Only `theme`, `look`, and `themeVariables` are accepted. Variables allow nested plain objects, arrays, strings, booleans and finite numbers; null, unsafe prototype keys and non-JSON values are rejected. Limits: 64 KiB UTF-8 JSON, 8 levels counting each group object as level 1, 2,048 aggregate properties/elements across groups, and 8,192 characters per string. Mermaid may ignore unknown variables; structural validation does not guarantee styling or layout.
+Допускаются только `theme`, `look` и `themeVariables`. Переменные могут содержать вложенные обычные объекты, массивы, строки, логические значения и конечные числа; null, небезопасные ключи прототипа и значения вне JSON отклоняются. Ограничения: 64 КиБ JSON в UTF-8, 8 уровней вложенности (объект каждой группы считается уровнем 1), суммарно 2048 свойств/элементов во всех группах и 8192 символа в строке. Mermaid может игнорировать неизвестные переменные; проверка структуры не гарантирует оформление или компоновку.
 
-Invalid structure falls back to the complete `auto + classic` default and leaves a separate visible configuration warning with bounded field paths. Read failures, the 3-second deadline and responses exceeding 128 KiB also use defaults. Valid variable combinations that fail to render keep the last preview stale and disable SVG export. Stored configuration is never rewritten.
+При некорректной структуре полностью применяются настройки по умолчанию `auto + classic`, а отдельное видимое предупреждение о конфигурации показывает пути проблемных полей с ограниченной длиной. Ошибки чтения, превышение 3-секундного срока ожидания и ответы больше 128 КиБ также приводят к использованию настроек по умолчанию. Если структурно корректное сочетание переменных вызывает ошибку отрисовки, последний предпросмотр помечается как устаревший, а экспорт SVG отключается. Сохранённая конфигурация никогда не перезаписывается автоматически.
 
-For per-diagram exceptions, use native Mermaid frontmatter in **Edit**, as in the [single-diagram example](docs/examples/single-diagram-style.mmd). Legacy `%%{init: ...}%%` remains supported. Prefer one declaration mechanism; Mermaid 11.17.0 decides precedence if both appear. Per-diagram `themeVariables` use native Mermaid variables directly, without the plugin's common/light/dark groups. Copy and .mmd preserve the original source without inherited global values; Reset restores only the message source.
+Для отдельных диаграмм используйте стандартный frontmatter Mermaid в **Редакторе**, как в [примере оформления одной диаграммы](docs/examples/single-diagram-style.mmd). Старый синтаксис `%%{init: ...}%%` также поддерживается. Предпочтительно использовать один механизм объявления; если присутствуют оба, приоритет определяет Mermaid 11.17.0. Переменные `themeVariables` отдельной диаграммы используют стандартные переменные Mermaid напрямую, без групп common/light/dark плагина. Копирование и `.mmd` сохраняют исходный код без унаследованных общих значений; сброс восстанавливает только код из сообщения.
 
-Diagrams read their snapshot from the same-origin read-only `/dsh-mermaid/config.json` endpoint. The tested host serves this static route with anonymous HTTP 200 and no CORS headers; do not store secrets in style variables. The native form saves through the host's existing authenticated settings service.
+Диаграммы читают снимок настроек из доступной только для чтения конечной точки `/dsh-mermaid/config.json` того же источника. Проверенный авторами оригинала хост отдаёт этот статический маршрут с HTTP 200 без аутентификации и без заголовков CORS; не храните секреты в переменных оформления. Встроенная форма сохраняет настройки через существующую аутентифицированную службу настроек хоста.
 
-See [Compatibility](#compatibility) for tested hosts and platform limitations.
+Проверенные хосты и ограничения платформ описаны в разделе [Совместимость](#совместимость).
 
-## Features
+## Возможности
 
-- **Diagram types.** Use Mermaid's built-in types and `zenuml` sequence diagrams. DSH serves Mermaid `11.17.0` and its diagram modules from the same origin, with ZenUML loaded on demand.
-- **Flowchart label recovery.** The renderer can recover some unquoted parentheses and embedded quotes in labels. Code view and `.mmd` downloads preserve the original source.
-- **Render limits.** Diagrams use Mermaid's `strict` mode. The queue prioritizes cards near the viewport and rejects sources over 50,000 characters or 2,000 lines before rendering.
-- **Language and accessibility.** Controls use English or Simplified Chinese according to DSH and browser language. Cards provide keyboard focus handling, render announcements, and accessible SVG names.
+- **Типы диаграмм.** Используйте встроенные типы Mermaid и диаграммы последовательностей `zenuml`. DSH отдаёт Mermaid `11.17.0` и его модули диаграмм с того же источника; ZenUML загружается по запросу.
+- **Восстановление подписей блок-схем.** Средство отрисовки может исправлять некоторые случаи скобок без кавычек и вложенных кавычек в подписях. Режим кода и скачивание `.mmd` сохраняют оригинальный исходник.
+- **Ограничения отрисовки.** Используется режим Mermaid `strict`. Очередь отдаёт приоритет карточкам рядом с видимой областью страницы и отклоняет исходники длиннее 50 000 символов или 2000 строк до начала отрисовки.
+- **Язык и доступность.** Этот форк предназначен для русского интерфейса. В оригинале элементы управления используют английский или упрощённый китайский язык в зависимости от языка DSH и браузера. Карточки поддерживают управление фокусом с клавиатуры, объявления состояния отрисовки и доступные имена SVG.
 
-## Update and uninstall
+## Обновление и удаление
 
-Run the command for your installed profile; replace `web` with `desktop` for DSH Desktop.
+Выполняйте команды для установленного профиля; для DSH Desktop замените `web` на `desktop`.
+
+**Для оригинальной версии из npm:**
 
 ```powershell
-# Update the npm release
+# Обновить оригинальный пакет из npm
 dsh plugin --profile web update -w dsh-mermaid
 
-# Uninstall
+# Удалить плагин
 dsh plugin --profile web remove -w dsh-mermaid
 ```
 
-For Web, you can replace the leading `dsh` with `npx.cmd --yes @deepseek-ai/dsh`. Desktop uses its bundled CLI. Exit Windows Desktop from the system tray before updating and reopen it afterward. For Web, restart the host and refresh open pages. Saved profile settings survive plugin updates. Copy or download diagram drafts before refreshing. See the [changelog](CHANGELOG.md) for release details.
+**Для русской версии** используйте актуальные исходники форка и повторите установку из GitHub либо локальную сборку и установку. Обновление из npm не является способом получения русской версии и может заменить её оригинальным пакетом.
 
-## Troubleshooting
+В Web начальную команду `dsh` можно заменить на `npx.cmd --yes @deepseek-ai/dsh`. Desktop использует комплектный CLI. Перед обновлением Windows Desktop выйдите из приложения через системный трей, а затем откройте его снова. Для Web перезапустите хост и обновите открытые страницы. Сохранённые настройки профиля сохраняются при обновлении плагина. Перед обновлением страницы скопируйте или скачайте черновики диаграмм. Подробности выпусков оригинала — в [истории изменений](CHANGELOG.md).
 
-| Symptom | What to check |
+## Устранение неполадок
+
+| Симптом | Что проверить |
 | --- | --- |
-| No Diagram, Code, or Edit controls | Check the active profile, restart DSH, and try an explicit `mermaid` fenced block. Edit requires version `0.5.0` or later. |
-| Source appears with an error | Check the Mermaid syntax and the displayed error. Split diagrams that exceed 50,000 characters or 2,000 lines. The **Edit** view remains available for repairs. |
-| Preview says it was not updated | The draft is invalid or still rendering. The previous diagram stays available. Fix the source, wait for the preview to update, or use **Restore original**. |
-| Fullscreen or image export is unavailable | Wait for the reply to finish and the preview to update. The card can still export the current source as `.mmd`. |
-| The renderer or a diagram module failed to load | Choose **Retry rendering**. If it repeats, attach the output of **Copy diagnostics** to your issue. |
-| GitHub installation reports a blocked build script | Follow the build-script guidance under **Install from GitHub** below. |
+| Нет кнопок диаграммы, кода или редактора | Проверьте активный профиль, перезапустите DSH и попробуйте блок с явной меткой `mermaid`. Редактор требует версии `0.5.0` или новее. |
+| Исходный код отображается с ошибкой | Проверьте синтаксис Mermaid и сообщение об ошибке. Разделите диаграммы длиннее 50 000 символов или 2000 строк. Для исправлений остаётся доступен **Редактор**. |
+| Предпросмотр сообщает, что не обновлён | Черновик некорректен или ещё отрисовывается. Предыдущая диаграмма остаётся доступной. Исправьте код, дождитесь обновления или выберите **Восстановить оригинал**. |
+| Недоступны полноэкранный режим или экспорт изображения | Дождитесь окончания ответа и обновления предпросмотра. Текущий исходник по-прежнему можно экспортировать в `.mmd`. |
+| Не загрузилось средство отрисовки или модуль диаграммы | Выберите **Повторить отрисовку**. Если ошибка повторится, приложите результат **Копировать диагностику** к сообщению о проблеме. |
+| Установка из GitHub сообщает о заблокированном сценарии сборки | Следуйте рекомендациям о сценариях сборки в разделе **Установка из GitHub** ниже. |
 
-## Compatibility
+## Совместимость
 
-The repository build was checked on **2026-11-20** with DSH **`0.2.2-rc.5`** on Windows.
+**Следующие сведения относятся к проверкам исходного проекта, а не русифицированного форка.** Они не гарантируют работу форка с какой-либо версией DSH или платформой. Совместимость с более новыми версиями DSH отдельно не подтверждена.
 
-| Environment | Verified behavior |
+По исходному README сборка репозитория была проверена **20 ноября 2026 года** с DSH **`0.2.2-rc.5`** в Windows.
+
+| Среда | Что проверено в оригинальном проекте |
 | --- | --- |
-| DSH Web from the Desktop bundle, Windows Chromium | Native code blocks, streaming and history replay, theme settings, and the screenshot workflows above. An isolated upgrade from `0.4.5` to `0.5.0` preserved profile settings and other plugin dependencies. |
-| Windows Chromium regression suite | Inline editing, touch emulation, SVG and PNG exports, ZenUML, and module-load recovery. |
-| DSH Desktop, native Windows window | In-place plugin update with saved profile settings preserved. The application reopened with the Mermaid card controls available. |
+| DSH Web из комплекта Desktop, Chromium в Windows | Стандартные блоки кода, потоковая генерация и воспроизведение истории, настройки темы и сценарии со скриншотов выше. Изолированное обновление с `0.4.5` до `0.5.0` сохранило настройки профиля и зависимости других плагинов. |
+| Набор регрессионных тестов в Chromium для Windows | Встроенное редактирование, эмуляция сенсорного ввода, экспорт SVG и PNG, ZenUML и восстановление после ошибки загрузки модуля. |
+| DSH Desktop, нативное окно Windows | Обновление плагина на месте с сохранением настроек профиля. После повторного открытия приложения элементы управления карточкой Mermaid были доступны. |
 
-The earlier Linux smoke test used a Debian Web host with Windows Chromium. See [screenshot provenance](docs/images/README.md) for the current capture environment and sample source.
+Ранее выполненная минимальная проверка Linux использовала Web-хост Debian и Chromium в Windows. Текущая среда съёмки и пример исходника описаны в [документации скриншотов](docs/images/README.md).
 
-DSH is a developer preview; newer versions may change its plugin loader or Markdown DOM. When [reporting an issue](https://github.com/MrmoLabs/dsh-mermaid/issues), include your DSH, plugin, and Node.js versions, Web/Desktop profile, and a minimal Mermaid example. Remove private conversation content before sharing.
+DSH находится на стадии предварительной версии для разработчиков; новые версии могут менять загрузчик плагинов или DOM Markdown. При [сообщении о проблеме форка](https://github.com/alexey-marochkin/dsh-mermaid/issues) указывайте версии DSH, плагина и Node.js, профиль Web/Desktop и минимальный пример Mermaid. [Трекер оригинального проекта](https://github.com/MrmoLabs/dsh-mermaid/issues) предназначен для проблем оригинала. Перед публикацией удалите конфиденциальное содержимое бесед.
 
-## Advanced usage
+## Расширенное использование
 
 <details>
-<summary>Install from GitHub</summary>
+<summary>Установка из GitHub</summary>
 
-For normal use, prefer the npm release. To install the latest repository source, ensure a global `dsh` command is on your PATH, then run:
-
-```powershell
-npx.cmd -y github:MrmoLabs/dsh-mermaid install
-```
-
-For DSH Desktop on Windows, use its bundled CLI and replace the example installation directory.
+Для русской версии используйте форк, а не npm-пакет оригинала. Чтобы установить актуальные исходники форка, убедитесь, что глобальная команда `dsh` доступна в PATH, затем выполните:
 
 ```powershell
-& '<DSH Desktop installation>\resources\runtime\cli\bin\dsh.cmd' plugin --profile desktop add -w --save-exact github:MrmoLabs/dsh-mermaid
+npx.cmd -y github:alexey-marochkin/dsh-mermaid install --source github:alexey-marochkin/dsh-mermaid
 ```
 
-The repository installer asks DSH to install the GitHub source into the selected profile and builds the package during installation. If pnpm blocks a build script, add the exact package key shown by pnpm to `allowBuilds` in that profile's `pnpm-workspace.yaml`, then run the command again. Restart the corresponding DSH application afterward.
+Для DSH Desktop в Windows используйте комплектный CLI и замените пример каталога установки:
 
-The installer supports English and Simplified Chinese. It checks `DSH_MERMAID_LANG`, `DSH_LANG`, `LC_ALL`, `LC_MESSAGES`, `LANG`, and `LANGUAGE` in that order, then uses the system language; neutral `C`/`POSIX` values are skipped. Set `DSH_MERMAID_LANG=en` or `DSH_MERMAID_LANG=zh-CN` to override the choice. This affects the installer’s own messages, independently of the browser interface, DSH, and pnpm.
+```powershell
+& '<каталог установки DSH Desktop>\resources\runtime\cli\bin\dsh.cmd' plugin --profile desktop add -w --save-exact github:alexey-marochkin/dsh-mermaid
+```
+
+Установщик репозитория поручает DSH установить исходники GitHub в выбранный профиль и собирает пакет при установке. Если pnpm блокирует сценарий сборки, проверьте, какому пакету он принадлежит и какой код будет выполнен. Если вы доверяете этому сценарию, добавьте точный ключ пакета из сообщения pnpm в `allowBuilds` файла `pnpm-workspace.yaml` соответствующего профиля и повторите команду. После этого перезапустите соответствующее приложение DSH.
+
+В исходном проекте установщик поддерживает английский и упрощённый китайский языки. Он проверяет `DSH_MERMAID_LANG`, `DSH_LANG`, `LC_ALL`, `LC_MESSAGES`, `LANG` и `LANGUAGE` в указанном порядке, затем использует язык системы; нейтральные значения `C`/`POSIX` пропускаются. Для явного выбора задайте `DSH_MERMAID_LANG=en` или `DSH_MERMAID_LANG=zh-CN`. Это влияет только на сообщения самого установщика независимо от интерфейса браузера, DSH и pnpm. Русификация интерфейса плагина сама по себе не означает русификацию установщика.
 
 </details>
 
 <details>
-<summary>Runtime and integration boundary</summary>
+<summary>Среда выполнения и границы интеграции</summary>
 
-The Mermaid runtime runs in the DSH Web browser or Desktop renderer, where `window` and `document` are available. The Node.js host serves the bundled file over HTTP. The Node.js version requirement covers installation, builds, and the plugin host; this package does not currently provide a supported Node.js validation API.
+Среда выполнения Mermaid работает в браузере DSH Web или процессе отображения Desktop, где доступны `window` и `document`. Хост Node.js отдаёт собранный файл по HTTP. Требование к версии Node.js относится к установке, сборке и хосту плагина; сейчас пакет не предоставляет поддерживаемый API проверки для Node.js.
 
-The plugin serves the renderer and its diagram modules from the same origin. It loads diagram modules on demand, including the ZenUML extension. `lib/mermaid-runtime.js` and `lib/mermaid-chunks/` are internal assets and may change between builds.
+Плагин отдаёт средство отрисовки и его модули диаграмм с того же источника. Модули диаграмм, включая расширение ZenUML, загружаются по запросу. `lib/mermaid-runtime.js` и `lib/mermaid-chunks/` — внутренние ресурсы, которые могут меняться между сборками.
 
-Integrators experimenting with server-side parsing must account for these requirements:
+При экспериментальной интеграции серверного разбора учитывайте следующие требования:
 
-- Some diagram parsers sanitize labels through DOMPurify during `parse()`. Without a DOM, valid labeled flowcharts and state diagrams can throw `addHook is not a function` or `sanitize is not a function`. Successful parsing of one sequence diagram does not establish compatibility for other inputs.
-- Provide a compatible DOM **before the first runtime import**, preferably in a dedicated worker or process. DOMPurify captures its environment during initialization; adding a DOM after import does not repair the cached module. Temporarily assigning globals around an asynchronous import can also expose them to other host code. Follow [DOMPurify's server-side guidance](https://github.com/cure53/DOMPurify#running-dompurify-on-the-server) when choosing a DOM implementation.
-- On Windows, convert an absolute filesystem path with `pathToFileURL(runtimePath).href` before passing it to dynamic `import()`.
-- Distinguish invalid input from unavailable dependencies, environment failures, and timeouts. Mermaid's `.hash` error field is not a universal classifier: invalid pie syntax and unknown diagram types can also fail without it. An incomplete validation must not be reported as successful.
-- Use the same Mermaid version and relevant configuration as the renderer. A successful `parse()` checks syntax; it does not guarantee successful layout or SVG rendering. Keep the renderer's error handling and source fallback.
+- Некоторые парсеры диаграмм очищают подписи через DOMPurify во время `parse()`. Без DOM корректные блок-схемы и диаграммы состояний с подписями могут выдавать `addHook is not a function` или `sanitize is not a function`. Успешный разбор одной диаграммы последовательностей не доказывает совместимость с другими входными данными.
+- Подготовьте совместимый DOM **до первого импорта среды выполнения**, желательно в отдельном рабочем потоке или процессе. DOMPurify фиксирует окружение при инициализации; добавление DOM после импорта не исправляет кешированный модуль. Временное присваивание глобальных переменных вокруг асинхронного импорта может также сделать их доступными другому коду хоста. При выборе реализации DOM следуйте [рекомендациям DOMPurify для сервера](https://github.com/cure53/DOMPurify#running-dompurify-on-the-server).
+- В Windows преобразуйте абсолютный путь файловой системы через `pathToFileURL(runtimePath).href` перед передачей в динамический `import()`.
+- Отличайте некорректные входные данные от недоступных зависимостей, сбоев окружения и превышения времени ожидания. Поле ошибки Mermaid `.hash` не является универсальным классификатором: неверный синтаксис круговых диаграмм и неизвестные типы диаграмм также могут завершаться ошибкой без него. Незавершённую проверку нельзя объявлять успешной.
+- Используйте ту же версию Mermaid и соответствующую конфигурацию, что и средство отрисовки. Успешный `parse()` проверяет синтаксис, но не гарантирует успешную компоновку или создание SVG. Сохраняйте обработку ошибок отрисовки и резервное отображение исходного кода.
 
 </details>
 
-## Development
+## Разработка
 
-From a local checkout, with Node.js 22.19 or later:
+Для локальной сборки русской версии получите исходники форка. При Node.js 22.19 или новее:
 
 ```powershell
+git clone https://github.com/alexey-marochkin/dsh-mermaid.git
+cd dsh-mermaid
 npm.cmd install
 npm.cmd run check
 npm.cmd run build
 dsh plugin --profile web add -w .
 ```
 
-Build output is written to `lib/`. The lightweight `client.js` bootstrap is registered with the DSH client module loader as `dsh-mermaid`; the bundled Mermaid runtime is served through the plugin's same-origin host route and loaded on demand. DSH resolves the relative installation path against the current plugin checkout.
+Если локальная копия уже есть, выполняйте команды начиная с `npm.cmd install` в её каталоге. Для Desktop используйте комплектный CLI и профиль `desktop`.
 
-`npm.cmd run check` runs syntax and client tests, builds the runtime, and tests its real parser in separate processes with and without a DOM. The DOM-backed parser tests use happy-dom as a test fixture; they do not verify browser layout or SVG rendering, or recommend a production server-side DOM implementation.
+Результаты сборки записываются в `lib/`. Лёгкий загрузчик `client.js` регистрируется в загрузчике клиентских модулей DSH под именем `dsh-mermaid`; собранная среда выполнения Mermaid отдаётся маршрутом хоста плагина с того же источника и загружается по запросу. DSH разрешает относительный путь установки относительно текущей локальной копии плагина.
 
-To run the same Chromium layout checks as CI, install Playwright's headless Chromium once, then run the smoke checks after building:
+`npm.cmd run check` выполняет проверки синтаксиса и клиентские тесты, собирает среду выполнения и проверяет её настоящий парсер в отдельных процессах с DOM и без DOM. Тесты парсера с DOM используют happy-dom как тестовую среду; они не проверяют компоновку в браузере или создание SVG и не являются рекомендацией реализации DOM для промышленного серверного использования.
+
+Чтобы запустить те же проверки компоновки Chromium, что и в CI, один раз установите Chromium Playwright без графического интерфейса, затем после сборки выполните минимальные проверки:
 
 ```powershell
 node node_modules/playwright-core/cli.js install chromium --only-shell
 npm.cmd run check:browser -- --smoke
 ```
 
-Run `npm.cmd run check:browser` for the full Chromium suite.
+Для полного набора тестов Chromium выполните `npm.cmd run check:browser`.
 
 <details>
-<summary>Manual installation for local development</summary>
+<summary>Ручная установка для локальной разработки</summary>
 
-The built package can also be copied to:
+Собранный пакет также можно скопировать в:
 
 ```text
-C:\Users\<username>\.dsh\profiles\web\node_modules\dsh-mermaid
+C:\Users\<имя пользователя>\.dsh\profiles\web\node_modules\dsh-mermaid
 ```
 
-Never commit the complete `.dsh` directory; it may contain conversations and credentials.
+Никогда не добавляйте весь каталог `.dsh` в коммит: он может содержать беседы и учётные данные.
 
 </details>
 
-### Release checks
+### Проверки перед выпуском
 
 ```powershell
 npm.cmd run check
@@ -269,6 +295,6 @@ git status --short
 git diff --cached
 ```
 
-## License
+## Лицензия
 
-[MIT](LICENSE)
+[MIT](LICENSE). Исходный проект: [MrmoLabs/dsh-mermaid](https://github.com/MrmoLabs/dsh-mermaid). Авторские права: **Copyright (c) 2026 Mrmo072**. Русифицированный форк сохраняет исходную лицензию и авторство.

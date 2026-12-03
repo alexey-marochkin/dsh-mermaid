@@ -9,7 +9,7 @@ Examples:
   dsh-mermaid install --profile desktop
   dsh-mermaid install --source .
 
-Set DSH_MERMAID_LANG=en or zh-CN to choose the installer language.`,
+Set DSH_MERMAID_LANG=en, zh-CN or ru to choose the installer language.`,
     missingValue: '{option} requires a value',
     unsafeWindowsArgument: '{label} contains characters unsupported by the Windows command line',
     installArgument: 'Installation argument',
@@ -23,6 +23,30 @@ Set DSH_MERMAID_LANG=en or zh-CN to choose the installer language.`,
     desktopTarget: 'DSH Desktop',
     otherTarget: 'DSH for the {profile} profile',
   },
+  ru: {
+    usage: `Использование:
+  dsh-mermaid install [--profile web|desktop] [--source <пакет>]
+  dsh-mermaid uninstall [--profile web|desktop]
+
+Примеры:
+  npx -y github:MrmoLabs/dsh-mermaid install
+  dsh-mermaid install --profile desktop
+  dsh-mermaid install --source .
+
+Задайте DSH_MERMAID_LANG=ru, en или zh-CN для выбора языка установщика.`,
+    missingValue: 'Для {option} требуется значение',
+    unsafeWindowsArgument: '{label} содержит символы, не поддерживаемые командной строкой Windows',
+    installArgument: 'Аргумент установки',
+    dshNotFound: 'Не удалось найти dsh. Установите DeepSeek Harness и убедитесь, что dsh доступен в PATH.',
+    dshExit: 'dsh завершился с кодом {status}',
+    unknownArguments: 'Неизвестные аргументы: {arguments}',
+    unknownCommand: 'Неизвестная команда: {command}',
+    installed: '\ndsh-mermaid установлен. Перезапустите {target}, затем откройте беседу с блоком кода Mermaid.',
+    uninstalled: '\ndsh-mermaid удалён. Перезапустите {target}.',
+    webTarget: 'dsh web',
+    desktopTarget: 'DSH Desktop',
+    otherTarget: 'DSH для профиля {profile}',
+  },
   'zh-CN': {
     usage: `用法：
   dsh-mermaid install [--profile web|desktop] [--source <包规格>]
@@ -33,7 +57,7 @@ Set DSH_MERMAID_LANG=en or zh-CN to choose the installer language.`,
   dsh-mermaid install --profile desktop
   dsh-mermaid install --source .
 
-设置 DSH_MERMAID_LANG=en 或 zh-CN 可指定安装器语言。`,
+设置 DSH_MERMAID_LANG=en、zh-CN 或 ru 可指定安装器语言。`,
     missingValue: '{option} 需要一个值',
     unsafeWindowsArgument: '{label} 包含 Windows 命令行不支持的字符',
     installArgument: '安装参数',
@@ -51,6 +75,7 @@ Set DSH_MERMAID_LANG=en or zh-CN to choose the installer language.`,
 
 function normalizeLocale(value) {
   const locale = String(value || '').split(':', 1)[0].split(/[.@]/, 1)[0].trim().replaceAll('_', '-').toLowerCase();
+  if (locale === 'ru' || locale.startsWith('ru-')) return 'ru';
   return locale === 'zh' || locale.startsWith('zh-') ? 'zh-CN' : 'en';
 }
 
