@@ -90,7 +90,7 @@ test('browser bundle registers dsh-mermaid and its real runtime respects the doc
   };
 
   vm.runInNewContext(bundle, context, { filename: 'lib/client.js' });
-  assert.equal(registration?.id, 'dsh-mermaid');
+  assert.equal(registration?.id, '@devos-dsh/dsh-mermaid');
   assert.equal(typeof registration?.factory, 'function');
 
   // Build once, then import this exact artifact in fresh processes so DOMPurify's

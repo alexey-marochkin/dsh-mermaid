@@ -41,7 +41,7 @@ function registerNativeSettings(ctx, hostRequire) {
           ? (chinese ? '设置页面加载失败，请重新打开此页；仍可编辑 profile 配置。' : 'Settings could not be loaded. Reopen this page or edit the profile configuration.')
           : (chinese ? '正在加载 Mermaid 设置…' : 'Loading Mermaid settings…'));
       }
-      const unregister = child.slots.inject('plugins.bundle.config', () => child.slots.register({ name: 'plugins.bundle.config', key: 'dsh-mermaid' }, Page));
+      const unregister = child.slots.inject('plugins.bundle.config', () => child.slots.register({ name: 'plugins.bundle.config', key: '@devos-dsh/dsh-mermaid' }, Page));
       return () => { disposed = true; unregister(); runtime?.dispose(); };
     }), 'dsh-mermaid: native settings page');
   });

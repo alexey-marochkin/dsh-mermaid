@@ -20,7 +20,7 @@ test('native bundle slot registers lazily and disposes with its served namespace
     slots: { inject(name, callback) { assert.equal(name, 'plugins.bundle.config'); return callback(); }, register(options, component) { registration = { options, component }; return () => { disposed = true; }; } },
   };
   registerNativeSettings({ inject(names, callback) { assert.deepEqual(names, ['slots', 'locale', 'configForms']); callback(child); } }, (name) => name === 'react' ? { useSyncExternalStore() {} } : { SettingsForm() {}, Button() {}, Input() {} });
-  assert.equal(registration.options.key, 'dsh-mermaid');
+  assert.equal(registration.options.key, '@devos-dsh/dsh-mermaid');
   assert.equal(typeof registration.component, 'function');
   cleanup();
   assert.equal(disposed, true);

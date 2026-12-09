@@ -71,7 +71,7 @@ await build({
     __DSH_MERMAID_STYLE_REV__: JSON.stringify(styleRevision),
   },
   banner: {
-    js: 'window.__ModuleLoader__.load({id:"dsh-mermaid",factory:(require)=>{var module={exports:{}};var exports=module.exports;',
+    js: 'window.__ModuleLoader__.load({id:"@devos-dsh/dsh-mermaid",factory:(require)=>{var module={exports:{}};var exports=module.exports;',
   },
   footer: {
     js: 'return module.exports;}});',
@@ -79,7 +79,7 @@ await build({
 });
 
 const clientBundle = await readFile('lib/client.js', 'utf8');
-if (!clientBundle.startsWith('window.__ModuleLoader__.load({id:"dsh-mermaid",')) {
+if (!clientBundle.startsWith('window.__ModuleLoader__.load({id:"@devos-dsh/dsh-mermaid",')) {
   throw new Error('The client bundle does not register the dsh-mermaid ModuleLoader ID.');
 }
 
